@@ -695,6 +695,7 @@ void FrameSvgItem::componentComplete()
         }
     };
     auto applyTheme = [this]() {
+        setColorSet(KSvg::Svg::ColorSet(m_kirigamiTheme->colorSet()));
         if (m_frameSvg->imageSet()->hasColors()) {
             m_frameSvg->clearCache();
             m_frameSvg->clearColorOverrides();
@@ -715,6 +716,7 @@ void FrameSvgItem::componentComplete()
     applyTheme();
     connect(m_kirigamiTheme, &Kirigami::Platform::PlatformTheme::frameContrastChanged, this, applyTheme);
     connect(m_kirigamiTheme, &Kirigami::Platform::PlatformTheme::colorsChanged, this, applyTheme);
+    connect(m_kirigamiTheme, &Kirigami::Platform::PlatformTheme::colorSetChanged, this, applyTheme);
     connect(m_frameSvg->imageSet(), &ImageSet::imageSetChanged, this, checkApplyTheme);
     connect(m_frameSvg, &Svg::imageSetChanged, this, checkApplyTheme);
 

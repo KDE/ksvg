@@ -280,7 +280,7 @@ QColor ImageSetPrivate::namedColor(Svg::StyleSheetColor colorName, const KSvg::S
         if (status == Svg::Status::Selected) {
             return selectionColorScheme.background(KColorScheme::NormalBackground).color();
         } else {
-            return colorScheme.background(KColorScheme::NormalBackground).color();
+            return currentScheme->background(KColorScheme::NormalBackground).color();
         }
     case Svg::Highlight:
         return selectionColorScheme.background(KColorScheme::NormalBackground).color();

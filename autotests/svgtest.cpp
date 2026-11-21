@@ -199,6 +199,7 @@ void SvgTest::testStylesheetOverrideColorChange()
     KColorScheme windowColors(QPalette::Normal, KColorScheme::Window, config);
     auto set = new KSvg::ImageSet("testthemesystemcolors", "plasma/desktoptheme");
     m_svg->setImageSet(set);
+    m_svg->setColorSet(KSvg::Svg::Window);
     // Set a color override in the svg
     m_svg->setColor(KSvg::Svg::Text, Qt::blue);
     // set->setImageSetName(QStringLiteral("testthemesystemcolors"));
