@@ -16,6 +16,7 @@ MACRO(KSVG_UNIT_TESTS)
                endif()
                ecm_add_test(${_testname}.cpp
                             LINK_LIBRARIES ${libs}
+                            LINK_KEYWORD_SIGNATURE
                             NAME_PREFIX "plasmasvg-")
                qt_add_resources(${_testname} "images"
                        FILES "data/background.svgz")
@@ -30,3 +31,4 @@ KSVG_UNIT_TESTS(
     itemtest
 )
 
+qt_import_qml_plugins(itemtest)
