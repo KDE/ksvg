@@ -9,6 +9,14 @@ set(KSvg_LIBRARIES KF6::Svg)
 include(CMakeFindDependencyMacro)
 find_dependency(Qt6Gui "@REQUIRED_QT_VERSION@")
 
+if(NOT @BUILD_SHARED_LIBS@)
+    find_dependency(Qt6Svg "@REQUIRED_QT_VERSION@")
+    find_dependency(KF6Archive "@KF_DEP_VERSION@")
+    find_dependency(KF6CoreAddons "@KF_DEP_VERSION@")
+    find_dependency(KF6GuiAddons "@KF_DEP_VERSION@")
+    find_dependency(KF6ColorScheme "@KF_DEP_VERSION@")
+endif()
+
 include("${CMAKE_CURRENT_LIST_DIR}/KF6SvgTargets.cmake")
 
 @PACKAGE_SETUP_AUTOMOC_VARIABLES@
