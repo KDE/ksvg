@@ -7,6 +7,7 @@
 #include <QDirIterator>
 #include <QSignalSpy>
 #include <QTest>
+#include <QTimeZone>
 
 #include <KColorScheme>
 #include <KConfigGroup>
@@ -33,6 +34,7 @@ private Q_SLOTS:
     void testColors();
     void testStylesheetOverrideColorChange();
     void theSameImageIsHandedBackForTheSameRequest();
+    void testNaturalSizeWithEpochModificationTime();
 
 private:
     KSvg::Svg *m_svg;
@@ -225,6 +227,36 @@ void SvgTest::testStylesheetOverrideColorChange()
     m_svg->pixmap();
     // The background in stylesheetoverride is now red
     QVERIFY(m_svg->d->stylesheetOverride.contains(QStringLiteral(".ColorScheme-Background{color:#ff0000;}")));
+}
+
+void SvgTest::testNaturalSizeWithEpochModificationTime()
+{
+    // On ostree-based systems all files in /usr have a modification time of 0,
+    // for which QFileInfo::lastModified() returns an invalid QDateTime.
+    const auto createImage = [this](const QString &name, int size) {
+        QFile file(m_themeDir.filePath("desktoptheme/testtheme/" + name + ".svg"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QStringLiteral(R"(<svg xmlns="http://www.w3.org/2000/svg" width="%1" height="%1"><rect id="center" width="%1" height="%1"/></svg>)")
+                       .arg(size)
+                       .toUtf8());
+        QVERIFY(file.flush());
+        QVERIFY(file.setFileTime(QDateTime::fromSecsSinceEpoch(0, QTimeZone::UTC), QFileDevice::FileModificationTime));
+    };
+    createImage("large", 64);
+    createImage("small", 16);
+
+    KSvg::ImageSet set("testtheme", "plasma/desktoptheme");
+    KSvg::Svg svg;
+    svg.setImageSet(&set);
+
+    svg.setImagePath("large");
+    QCOMPARE(svg.size(), QSizeF(64, 64));
+    QCOMPARE(svg.elementSize("center"), QSizeF(64, 64));
+
+    // If the size of the previous image was kept, the elements would be scaled by it
+    svg.setImagePath("small");
+    QCOMPARE(svg.size(), QSizeF(16, 16));
+    QCOMPARE(svg.elementSize("center"), QSizeF(16, 16));
 }
 
 QTEST_MAIN(SvgTest)

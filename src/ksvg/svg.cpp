@@ -357,12 +357,13 @@ bool SvgPrivate::setImagePath(const QString &imagePath)
 #endif
     }
 
-    QDateTime lastModifiedDate;
+    bool imageExists = false;
     if (!path.isEmpty()) {
         const QFileInfo info(path);
-        lastModifiedDate = info.lastModified(QTimeZone::utc());
-
-        lastModified = lastModifiedDate.toSecsSinceEpoch();
+        lastModified = info.lastModified(QTimeZone::utc()).toSecsSinceEpoch();
+        // A modification time of 0, as on ostree-based systems, gives an invalid QDateTime, so that can't be used to check for existence.
+        // Done after lastModified() so that QFileInfo already has the answer and doesn't access the file again.
+        imageExists = info.exists();
 
         const bool imageChanged = SvgRectsCache::instance()->imageChanged(path, lastModified);
 
@@ -380,7 +381,7 @@ bool SvgPrivate::setImagePath(const QString &imagePath)
 
     // also images with absolute path needs to have a natural size initialized,
     // even if looks a bit weird using ImageSet to store non-themed stuff
-    if ((themed && !path.isEmpty() && lastModifiedDate.isValid()) || QFileInfo::exists(actualPath)) {
+    if (imageExists) {
         naturalSize = SvgRectsCache::instance()->naturalSize(path);
         if (naturalSize.isEmpty()) {
             createRenderer();
