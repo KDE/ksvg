@@ -195,11 +195,9 @@ void ImageSetPrivate::discardCache(CacheTypes caches)
 void ImageSetPrivate::scheduledCacheUpdate()
 {
     if (useCache()) {
-        QHashIterator<QString, QPixmap> it(pixmapsToCache);
-        while (it.hasNext()) {
-            it.next();
-            const QString key = idsToCache.value(it.key());
-            if (QPixmapCache::insert(QLatin1String("ksvg:") + key, it.value())) {
+        for (auto [id, pixmap] : std::as_const(pixmapsToCache).asKeyValueRange()) {
+            const QString key = idsToCache.value(id);
+            if (QPixmapCache::insert(QLatin1String("ksvg:") + key, pixmap)) {
                 cachedPixmapKeys.insert(key);
             }
         }

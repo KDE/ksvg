@@ -532,15 +532,9 @@ void SvgPrivate::createRenderer()
         renderer = new SharedSvgRenderer(path, styleSheet, interestingElements);
 
         // Add interesting elements to the theme's rect cache.
-        QHashIterator<QString, QRectF> i(interestingElements);
-
         QRegularExpression sizeHintedKeyExpr(QStringLiteral("^(\\d+)-(\\d+)-(.+)$"));
-
-        while (i.hasNext()) {
-            i.next();
-            const QString &elementId = i.key();
-            QString originalId = i.key();
-            const QRectF &elementRect = i.value();
+        for (auto [elementId, elementRect] : std::as_const(interestingElements).asKeyValueRange()) {
+            QString originalId = elementId;
 
             originalId.replace(sizeHintedKeyExpr, QStringLiteral("\\3"));
             SvgRectsCache::instance()->insertSizeHintForId(path, originalId, elementRect.size().toSize());
